@@ -1,0 +1,43 @@
+Package: paperrep
+Title: Auditable Replication Projects from Economics Papers
+Version: 0.2.0
+Authors@R: person("real-zengxr", role = c("aut", "cre"),
+    email = "real-zengxr@users.noreply.github.com",
+    comment = c(GitHub = "@real-zengxr"))
+Description: Inspects research-paper PDFs and author replication packages,
+    records paper-specific decisions in a reviewable manifest, generates readable
+    R and Quarto source, and verifies replicated exhibits against published values.
+License: MIT + file LICENSE
+URL: https://github.com/real-zengxr/econ-paper-rep
+BugReports: https://github.com/real-zengxr/econ-paper-rep/issues
+Encoding: UTF-8
+Imports:
+    cli,
+    digest,
+    fs,
+    jsonlite,
+    processx,
+    yaml
+Suggests:
+    arrow,
+    callr,
+    dplyr,
+    estimatr,
+    fixest,
+    ggplot2,
+    gt,
+    haven,
+    janitor,
+    modelsummary,
+    pdftools,
+    png,
+    reactable,
+    readr,
+    readxl,
+    renv,
+    testthat (>= 3.0.0),
+    tesseract,
+    tidyr,
+    withr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0

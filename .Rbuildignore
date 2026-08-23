@@ -1,0 +1,12 @@
+^replicate\.R$
+^\.github$
+^CODE_OF_CONDUCT\.md$
+^CONTRIBUTING\.md$
+^CITATION\.cff$
+^SECURITY\.md$
+^NEWS\.md$
+^_pkgdown\.yml$
+^Gaokao_IA_PA$
+^paperrep_.*[.]tar[.]gz$
+(^|/)\.DS_Store$
+^tmp$

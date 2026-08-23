@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "econ-paper-rep: Auditable Replication Projects from Economics Papers"
+type: software
+authors:
+  - name: "real-zengxr"
+version: 0.2.0
+date-released: 2026-08-23
+repository-code: "https://github.com/real-zengxr/econ-paper-rep"
+url: "https://real-zengxr.github.io/econ-paper-rep/"
+license: MIT
+

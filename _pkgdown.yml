@@ -1,0 +1,5 @@
+url: https://real-zengxr.github.io/econ-paper-rep/
+template:
+  bootstrap: 5
+home:
+  title: Auditable economics-paper replication with R and Quarto

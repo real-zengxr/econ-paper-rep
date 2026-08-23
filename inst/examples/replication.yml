@@ -1,0 +1,59 @@
+schema_version: 2
+project:
+  root: .
+inputs:
+  paper: inputs/paper.pdf
+  author_package: inputs/author-package
+  immutable: true
+paper:
+  citation: "Example citation"
+  question: "Does the intervention change the outcome?"
+  data_sources:
+    - "Synthetic demonstration data"
+  empirical_design:
+    explanation: "Replace this text with the design-specific identification argument."
+    estimand: "Average treatment effect"
+    unit_of_analysis: "Observation"
+    sample: "Confirmed analysis sample"
+    treatment: "Treatment assignment"
+    comparison_group: "Control assignment"
+    outcomes:
+      - "Outcome"
+    model: "OLS"
+    covariates:
+      - "Pre-specified controls"
+    fixed_effects: "None"
+    weights: "None"
+    inference: "Heteroskedasticity-robust standard errors"
+    identifying_assumption: "Treatment assignment is independent of potential outcomes"
+  presentation_forms:
+    - table
+analysis:
+  packages:
+    - tidyverse
+    - here
+    - fixest
+    - modelsummary
+    - gt
+  sections:
+    - id: main-results
+      title: Main results
+      question: "Estimate the treatment effect on the primary outcome."
+      wrangling_code:
+        - "# Prepare the confirmed sample and variables here."
+        - "stop(\"Human review required\")"
+      model_code:
+        - "# Fit the confirmed model and create named result objects here."
+        - "stop(\"Human review required\")"
+      exhibit_ids: []
+      outcome_text: "Interpret the magnitude, direction, and uncertainty of the estimate."
+exhibits: []
+review_items:
+  - id: treatment
+    label: Treatment and comparison group
+    proposed_value: "Treatment assignment versus control assignment"
+    evidence: "Paper methods section"
+    high_impact: true
+    status: pending
+    reviewer_note: ""
+
