@@ -4,9 +4,8 @@ title: "econ-paper-rep: Auditable Replication Projects from Economics Papers"
 type: software
 authors:
   - name: "real-zengxr"
-version: 0.2.0
-date-released: 2026-08-23
+version: 0.3.0.9000
+date-released: 2026-08-24
 repository-code: "https://github.com/real-zengxr/econ-paper-rep"
 url: "https://real-zengxr.github.io/econ-paper-rep/"
 license: MIT
-

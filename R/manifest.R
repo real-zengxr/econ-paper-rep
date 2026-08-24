@@ -15,7 +15,7 @@ review_item <- function(id, label, proposal = "TBD", evidence = NULL, high_impac
   )
 }
 
-manifest_template <- function(project_dir, paper_meta, inventory, llm_provider, llm_model = NULL) {
+manifest_template <- function(project_dir, paper_meta, inventory) {
   text_path <- fs::path(project_dir, "evidence", "paper", "paper-text.txt")
   front <- first_nonempty_lines(text_path)
   data_files <- vapply(Filter(function(x) grepl("data$", x$kind), inventory), `[[`, character(1), "path")
@@ -35,14 +35,16 @@ manifest_template <- function(project_dir, paper_meta, inventory, llm_provider, 
     status = "unmapped"
   ))
   list(
-    schema_version = 2L,
+    schema_version = 3L,
     project = list(root = ".", generated_at = format(Sys.time(), tz = "UTC", usetz = TRUE)),
     inputs = list(
       paper = "inputs/paper.pdf",
       author_package = "inputs/author-package",
       immutable = TRUE
     ),
-    llm = list(provider = llm_provider, model = llm_model, store = FALSE),
+    agent = list(provider = "codex_cli", auth = "chatgpt", mode = "manual", session_id = NULL),
+    privacy = list(codex_full_project_access = FALSE, consented_at = NULL),
+    pipeline = list(status = "initialized", current_stage = "intake"),
     paper = list(
       citation = paste(front, collapse = " "),
       question = "TBD - state the causal or descriptive question",
@@ -110,7 +112,7 @@ validate_manifest <- function(manifest, require_confirmed = FALSE) {
     if (is.null(manifest[[field]])) errors <- c(errors, paste("Missing top-level field:", field))
   }
   schema <- manifest$schema_version %||% 1L
-  if (!schema %in% c(1L, 2L)) errors <- c(errors, paste("Unsupported manifest schema version:", schema))
+  if (!schema %in% c(1L, 2L, 3L)) errors <- c(errors, paste("Unsupported manifest schema version:", schema))
 
   sections <- manifest$analysis$sections %||% list()
   if (length(sections)) {

@@ -15,3 +15,7 @@ test_that("review item IDs must be unique", {
   expect_false(validate_manifest(manifest)$valid)
 })
 
+test_that("schema 3 manifests are supported", {
+  manifest <- list(schema_version = 3L, paper = list(), analysis = list(), exhibits = list(), review_items = list())
+  expect_true(validate_manifest(manifest)$valid)
+})

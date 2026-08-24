@@ -1,9 +1,14 @@
 cli_usage <- function() {
   paste(
     "Usage:",
-    "  Rscript replicate.R init --paper PAPER.pdf --package PACKAGE --output DIR [--llm-provider none|openai] [--llm-model MODEL]",
+    "  Rscript replicate.R init --paper PAPER.pdf --package PACKAGE --output DIR [--supplement SUPPLEMENT.pdf]",
     "  Rscript replicate.R generate --config DIR/replication.yml",
     "  Rscript replicate.R verify --config DIR/replication.yml [--no-render]",
+    "  Rscript replicate.R replicate --paper PAPER.pdf --package PACKAGE --output DIR --allow-codex-data [--supplement SUPPLEMENT.pdf] [--max-repair-rounds 3]",
+    "  Rscript replicate.R resume --project DIR [--instruction TEXT]",
+    "  Rscript replicate.R chat --project DIR [--instruction TEXT]",
+    "  Rscript replicate.R status --project DIR",
+    "  Rscript replicate.R approve --project DIR --review-ids id1,id2 [--note TEXT]",
     sep = "\n"
   )
 }
@@ -16,7 +21,7 @@ parse_cli_options <- function(args) {
     token <- args[[i]]
     if (!startsWith(token, "--")) abort_paperrep("Unexpected argument: {token}")
     name <- sub("^--", "", token)
-    if (name == "no-render") {
+    if (name %in% c("no-render", "allow-codex-data")) {
       flags <- c(flags, name)
       i <- i + 1L
     } else {
@@ -50,7 +55,7 @@ paperrep_cli <- function(args) {
     if (command == "init") {
       init_replication(
         required_option(options, "paper"), required_option(options, "package"),
-        required_option(options, "output"), options$llm_provider %||% "none", options$llm_model
+        required_option(options, "output"), supplement = options$supplement
       )
       cli::cli_alert_success("Initialized replication project at {.path {options$output}}")
     } else if (command == "generate") {
@@ -63,6 +68,22 @@ paperrep_cli <- function(args) {
         return(1L)
       }
       cli::cli_alert_success("Verification passed")
+    } else if (command == "replicate") {
+      replicate_article(
+        required_option(options, "paper"), required_option(options, "package"),
+        required_option(options, "output"), supplement = options$supplement,
+        max_repair_rounds = as.integer(options$max_repair_rounds %||% 3L),
+        allow_codex_data = "allow-codex-data" %in% options$flags
+      )
+    } else if (command == "resume") {
+      resume_replication(required_option(options, "project"), options$instruction)
+    } else if (command == "chat") {
+      replication_chat(required_option(options, "project"), options$instruction)
+    } else if (command == "status") {
+      cat(jsonlite::toJSON(replication_status(required_option(options, "project")), pretty = TRUE, auto_unbox = TRUE), "\n")
+    } else if (command == "approve") {
+      ids <- strsplit(required_option(options, "review_ids"), ",", fixed = TRUE)[[1]]
+      approve_review(required_option(options, "project"), trimws(ids), options$note)
     } else {
       cli::cli_alert_danger("Unknown command: {command}")
       cat(cli_usage(), "\n")
@@ -75,4 +96,3 @@ paperrep_cli <- function(args) {
   })
   result
 }
-

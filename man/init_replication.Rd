@@ -9,7 +9,8 @@ init_replication(
   package,
   output,
   llm_provider = "none",
-  llm_model = NULL
+  llm_model = NULL,
+  supplement = NULL
 )
 }
 \arguments{
@@ -19,9 +20,12 @@ init_replication(
 
 \item{output}{New or empty destination directory.}
 
-\item{llm_provider}{Either `"none"` or `"openai"`.}
+\item{llm_provider}{Deprecated. Only `"none"` is accepted; use
+[replicate_article()] for subscription-backed Codex assistance.}
 
-\item{llm_model}{Explicit model ID when OpenAI assistance is enabled.}
+\item{llm_model}{Deprecated.}
+
+\item{supplement}{Optional supplementary PDF.}
 }
 \description{
 Initialize a guided replication project

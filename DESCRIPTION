@@ -1,12 +1,14 @@
 Package: paperrep
 Title: Auditable Replication Projects from Economics Papers
-Version: 0.2.0
+Version: 0.3.0.9000
 Authors@R: person("real-zengxr", role = c("aut", "cre"),
     email = "real-zengxr@users.noreply.github.com",
     comment = c(GitHub = "@real-zengxr"))
 Description: Inspects research-paper PDFs and author replication packages,
     records paper-specific decisions in a reviewable manifest, generates readable
     R and Quarto source, and verifies replicated exhibits against published values.
+    A subscription-backed Codex CLI workflow can carry the same project through
+    analysis, implementation, repair, and conversational follow-up without an API key.
 License: MIT + file LICENSE
 URL: https://github.com/real-zengxr/econ-paper-rep
 BugReports: https://github.com/real-zengxr/econ-paper-rep/issues
