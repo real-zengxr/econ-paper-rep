@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/real-zengxr/econ-paper-rep/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/real-zengxr/econ-paper-rep/blob/v0.3.0-beta.1/DESCRIPTION)
 
 real-zengxr (2026). *paperrep: Auditable Replication Projects from
 Economics Papers*. R package version 0.3.0.9000,
