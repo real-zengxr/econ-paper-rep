@@ -26,15 +26,75 @@ R 4.2 or newer and [Quarto](https://quarto.org/) are required. PDF
 extraction works best with `pdftools`; scanned papers may additionally
 need `tesseract`.
 
-## Five-minute workflow
+## Automatic workflow with chat-level ability
 
-Keep each paper and its replication package in a local folder. These
-inputs are copied into the generated project and should not be committed
-to a public repository.
+Install the [Codex CLI](https://developers.openai.com/codex/cli) and
+sign in with the ChatGPT account that has your Codex subscription:
+
+``` sh
+codex login
+codex login status
+```
+
+No OpenAI API key is used, and the package has no automatic API
+fallback. Codex subscription limits still apply.
+
+Keep each paper and its replication package in a local folder; you do
+not need to change the working directory. The first automatic call must
+explicitly allow Codex to read the paper, supplement, data, and author
+code:
 
 ``` r
 
 library(paperrep)
+
+replicate_article(
+  paper = "paper.pdf",
+  author_package = "author-replication.zip",
+  supplement = "supplement.pdf", # optional
+  output = "work/my-paper",
+  allow_codex_data = TRUE
+)
+```
+
+This creates one persistent Codex conversation and carries it through
+evidence extraction, research-design analysis, readable R/Quarto
+implementation, rendering, comparison, and up to three repair rounds. It
+pauses for uncertain treatment, sample, model, inference, or
+exhibit-mapping decisions.
+
+Inspect or continue it at any time:
+
+``` r
+
+replication_status("work/my-paper")
+
+approve_review(
+  "work/my-paper",
+  review_ids = c("treatment", "inference"),
+  note = "Confirmed against Methods section and Table 2 notes."
+)
+resume_replication("work/my-paper")
+
+# A directed non-interactive follow-up in the same Codex thread
+resume_replication(
+  "work/my-paper",
+  "Make the event-study figure colorblind-safe and explain the pre-trend test."
+)
+
+# Or reopen the same thread as a live Codex conversation
+replication_chat("work/my-paper")
+```
+
+That persistent thread is the package’s chat-level ability: Codex
+retains the paper-specific reasoning and prior work rather than
+receiving an unrelated one-shot prompt.
+
+## Manual workflow
+
+For a fully manual project, initialize without Codex:
+
+``` r
 
 init_replication(
   paper = "paper.pdf",
@@ -43,7 +103,7 @@ init_replication(
 )
 ```
 
-Next:
+Then:
 
 1.  Open `work/my-paper/replication.yml`.
 2.  Confirm the research question, design, samples, models, inference,
@@ -94,15 +154,20 @@ Every generated report contains:
 - Author files are copied as immutable inputs and never executed during
   intake.
 - Archive paths are validated before extraction.
-- PDF extraction and optional AI proposals are treated as candidates,
+- PDF extraction and Codex interpretations are treated as candidates,
   not ground truth.
 - Input papers, supplements, data, and author packages remain local by
   default.
 - The repository does not contain the paper-specific materials used to
   develop the package.
-- Optional OpenAI assistance requires `OPENAI_API_KEY`, an explicit
-  model, and uses `store: false`. All proposals remain pending human
-  review.
+- Automatic mode requires explicit one-time consent before Codex
+  receives full project access.
+- Authentication is delegated to `codex login`; the package never reads,
+  writes, or stores Codex credentials.
+- Codex runs with workspace-write sandboxing and approval handling,
+  never a dangerous unrestricted sandbox.
+- After three unsuccessful repairs, the project is marked incomplete and
+  returns an error for human review.
 
 ## Command-line interface
 
@@ -112,6 +177,10 @@ Repository contributors can also use:
 Rscript replicate.R init --paper paper.pdf --package package.zip --output work/my-paper
 Rscript replicate.R generate --config work/my-paper/replication.yml
 Rscript replicate.R verify --config work/my-paper/replication.yml
+Rscript replicate.R replicate --paper paper.pdf --package package.zip --output work/my-paper --allow-codex-data
+Rscript replicate.R status --project work/my-paper
+Rscript replicate.R resume --project work/my-paper --instruction "Check Table 3 clustering"
+Rscript replicate.R chat --project work/my-paper
 ```
 
 ## Development

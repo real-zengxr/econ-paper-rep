@@ -11,8 +11,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Auditable economics-paper replication with R and Quarto">
-<meta name="description" content="Inspects research-paper PDFs and author replication packages, records paper-specific decisions in a reviewable manifest, generates readable R and Quarto source, and verifies replicated exhibits against published values.">
-<meta property="og:description" content="Inspects research-paper PDFs and author replication packages, records paper-specific decisions in a reviewable manifest, generates readable R and Quarto source, and verifies replicated exhibits against published values.">
+<meta name="description" content="Inspects research-paper PDFs and author replication packages, records paper-specific decisions in a reviewable manifest, generates readable R and Quarto source, and verifies replicated exhibits against published values. A subscription-backed Codex CLI workflow can carry the same project through analysis, implementation, repair, and conversational follow-up without an API key.">
+<meta property="og:description" content="Inspects research-paper PDFs and author replication packages, records paper-specific decisions in a reviewable manifest, generates readable R and Quarto source, and verifies replicated exhibits against published values. A subscription-backed Codex CLI workflow can carry the same project through analysis, implementation, repair, and conversational follow-up without an API key.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">paperrep</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,18 +61,56 @@
 <p>R 4.2 or newer and <a href="https://quarto.org/" class="external-link">Quarto</a> are required. PDF extraction works best with <code>pdftools</code>; scanned papers may additionally need <code>tesseract</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="five-minute-workflow">Five-minute workflow<a class="anchor" aria-label="anchor" href="#five-minute-workflow"></a>
+<h2 id="automatic-workflow-with-chat-level-ability">Automatic workflow with chat-level ability<a class="anchor" aria-label="anchor" href="#automatic-workflow-with-chat-level-ability"></a>
 </h2>
-<p>Keep each paper and its replication package in a local folder. These inputs are copied into the generated project and should not be committed to a public repository.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>Install the <a href="https://developers.openai.com/codex/cli" class="external-link">Codex CLI</a> and sign in with the ChatGPT account that has your Codex subscription:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">codex</span> login</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="ex">codex</span> login status</span></code></pre></div>
+<p>No OpenAI API key is used, and the package has no automatic API fallback. Codex subscription limits still apply.</p>
+<p>Keep each paper and its replication package in a local folder; you do not need to change the working directory. The first automatic call must explicitly allow Codex to read the paper, supplement, data, and author code:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/real-zengxr/econ-paper-rep" class="external-link">paperrep</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/init_replication.html">init_replication</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="reference/replicate_article.html">replicate_article</a></span><span class="op">(</span></span>
+<span>  paper <span class="op">=</span> <span class="st">"paper.pdf"</span>,</span>
+<span>  author_package <span class="op">=</span> <span class="st">"author-replication.zip"</span>,</span>
+<span>  supplement <span class="op">=</span> <span class="st">"supplement.pdf"</span>, <span class="co"># optional</span></span>
+<span>  output <span class="op">=</span> <span class="st">"work/my-paper"</span>,</span>
+<span>  allow_codex_data <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>This creates one persistent Codex conversation and carries it through evidence extraction, research-design analysis, readable R/Quarto implementation, rendering, comparison, and up to three repair rounds. It pauses for uncertain treatment, sample, model, inference, or exhibit-mapping decisions.</p>
+<p>Inspect or continue it at any time:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/replication_status.html">replication_status</a></span><span class="op">(</span><span class="st">"work/my-paper"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/approve_review.html">approve_review</a></span><span class="op">(</span></span>
+<span>  <span class="st">"work/my-paper"</span>,</span>
+<span>  review_ids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"treatment"</span>, <span class="st">"inference"</span><span class="op">)</span>,</span>
+<span>  note <span class="op">=</span> <span class="st">"Confirmed against Methods section and Table 2 notes."</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/resume_replication.html">resume_replication</a></span><span class="op">(</span><span class="st">"work/my-paper"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># A directed non-interactive follow-up in the same Codex thread</span></span>
+<span><span class="fu"><a href="reference/resume_replication.html">resume_replication</a></span><span class="op">(</span></span>
+<span>  <span class="st">"work/my-paper"</span>,</span>
+<span>  <span class="st">"Make the event-study figure colorblind-safe and explain the pre-trend test."</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Or reopen the same thread as a live Codex conversation</span></span>
+<span><span class="fu"><a href="reference/replication_chat.html">replication_chat</a></span><span class="op">(</span><span class="st">"work/my-paper"</span><span class="op">)</span></span></code></pre></div>
+<p>That persistent thread is the package’s chat-level ability: Codex retains the paper-specific reasoning and prior work rather than receiving an unrelated one-shot prompt.</p>
+</div>
+<div class="section level2">
+<h2 id="manual-workflow">Manual workflow<a class="anchor" aria-label="anchor" href="#manual-workflow"></a>
+</h2>
+<p>For a fully manual project, initialize without Codex:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/init_replication.html">init_replication</a></span><span class="op">(</span></span>
 <span>  paper <span class="op">=</span> <span class="st">"paper.pdf"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"author-replication.zip"</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"work/my-paper"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Next:</p>
+<p>Then:</p>
 <ol style="list-style-type: decimal">
 <li>Open <code>work/my-paper/replication.yml</code>.</li>
 <li>Confirm the research question, design, samples, models, inference, and exhibit mappings.</li>
@@ -80,7 +118,7 @@
 <li>Replace visible placeholder code and mark justified review items as <code>confirmed</code>.</li>
 <li>Generate and verify the report.</li>
 </ol>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/generate_project.html">generate_project</a></span><span class="op">(</span><span class="st">"work/my-paper/replication.yml"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/verify_project.html">verify_project</a></span><span class="op">(</span><span class="st">"work/my-paper/replication.yml"</span><span class="op">)</span></span></code></pre></div>
 <p>No working-directory change is required; generated code uses <code>here</code> paths.</p>
@@ -115,24 +153,31 @@
 <ul>
 <li>Author files are copied as immutable inputs and never executed during intake.</li>
 <li>Archive paths are validated before extraction.</li>
-<li>PDF extraction and optional AI proposals are treated as candidates, not ground truth.</li>
+<li>PDF extraction and Codex interpretations are treated as candidates, not ground truth.</li>
 <li>Input papers, supplements, data, and author packages remain local by default.</li>
 <li>The repository does not contain the paper-specific materials used to develop the package.</li>
-<li>Optional OpenAI assistance requires <code>OPENAI_API_KEY</code>, an explicit model, and uses <code>store: false</code>. All proposals remain pending human review.</li>
+<li>Automatic mode requires explicit one-time consent before Codex receives full project access.</li>
+<li>Authentication is delegated to <code>codex login</code>; the package never reads, writes, or stores Codex credentials.</li>
+<li>Codex runs with workspace-write sandboxing and approval handling, never a dangerous unrestricted sandbox.</li>
+<li>After three unsuccessful repairs, the project is marked incomplete and returns an error for human review.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="command-line-interface">Command-line interface<a class="anchor" aria-label="anchor" href="#command-line-interface"></a>
 </h2>
 <p>Repository contributors can also use:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R init <span class="at">--paper</span> paper.pdf <span class="at">--package</span> package.zip <span class="at">--output</span> work/my-paper</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R generate <span class="at">--config</span> work/my-paper/replication.yml</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R verify <span class="at">--config</span> work/my-paper/replication.yml</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R init <span class="at">--paper</span> paper.pdf <span class="at">--package</span> package.zip <span class="at">--output</span> work/my-paper</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R generate <span class="at">--config</span> work/my-paper/replication.yml</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R verify <span class="at">--config</span> work/my-paper/replication.yml</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R replicate <span class="at">--paper</span> paper.pdf <span class="at">--package</span> package.zip <span class="at">--output</span> work/my-paper <span class="at">--allow-codex-data</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R status <span class="at">--project</span> work/my-paper</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R resume <span class="at">--project</span> work/my-paper <span class="at">--instruction</span> <span class="st">"Check Table 3 clustering"</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="ex">Rscript</span> replicate.R chat <span class="at">--project</span> work/my-paper</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">check</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Issues and feature requests: <a href="https://github.com/real-zengxr/econ-paper-rep/issues" class="external-link uri">https://github.com/real-zengxr/econ-paper-rep/issues</a></p>

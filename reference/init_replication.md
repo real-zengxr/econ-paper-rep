@@ -10,7 +10,8 @@ init_replication(
   package,
   output,
   llm_provider = "none",
-  llm_model = NULL
+  llm_model = NULL,
+  supplement = NULL
 )
 ```
 
@@ -30,8 +31,13 @@ init_replication(
 
 - llm_provider:
 
-  Either \`"none"\` or \`"openai"\`.
+  Deprecated. Only \`"none"\` is accepted; use \[replicate_article()\]
+  for subscription-backed Codex assistance.
 
 - llm_model:
 
-  Explicit model ID when OpenAI assistance is enabled.
+  Deprecated.
+
+- supplement:
+
+  Optional supplementary PDF.
